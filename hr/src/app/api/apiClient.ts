@@ -109,6 +109,7 @@ export const employeesApi = {
   me:     () => apiClient.get('/employees/me/').then(res => res.data),
   update: (id: number, data: any) => apiClient.patch(`/employees/${id}/`, data).then(res => res.data),
   delete: (id: number) => apiClient.delete(`/employees/${id}/`).then(res => res.data),
+  changePassword: (data: any) => apiClient.post('/employees/change-password/', data).then(res => res.data),
 };
 
 export const attendanceApi = {
@@ -231,7 +232,9 @@ export const qrSessionsApi = {
 
 // ─── Search API ──────────────────────────────────────────────────────
 export const searchApi = {
-  globalSearch: (query: string) => apiClient.get(`/admin/search/?q=${encodeURIComponent(query)}`).then(res => res.data),
+  globalSearch: (query: string) => axios.get(`/admin_api/v1/search/?q=${encodeURIComponent(query)}`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem('access_token')}` }
+  }).then(res => res.data),
 };
 
 export default apiClient;

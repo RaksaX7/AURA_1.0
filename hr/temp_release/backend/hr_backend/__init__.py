@@ -1,1 +1,0 @@
-# HR Backend Django Application

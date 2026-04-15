@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { X, Loader2, Save } from 'lucide-react';
-import { attendanceApi } from '../api/apiClient';
+import { attendanceApi } from '@/app/api/apiClient';
 
 interface Props {
   record: {

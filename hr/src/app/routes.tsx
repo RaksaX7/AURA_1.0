@@ -1,48 +1,53 @@
 import { createBrowserRouter, Navigate } from 'react-router';
-import { useAuth } from './context/AuthContext';
-import { ProtectedRoute } from './components/ProtectedRoute';
-import { Unauthorized } from './pages/Unauthorized';
-import { Login } from './pages/Login';
+import { useAuth } from '@/app/context/AuthContext';
+import { ProtectedRoute } from '@/app/components/ProtectedRoute';
+import { Unauthorized } from '@/modules/core/Unauthorized';
+import { Login } from '@/modules/core/Login';
+import { ErrorPage } from '@/modules/core/ErrorPage';
+import { FeatureGatedRoute } from '@/app/components/FeatureGatedRoute';
+
 
 // ─── HR Pages ────────────────────────────────────────────────────────
-import { Layout as HRLayout }      from './components/Layout';
-import { Dashboard as HRDashboard } from './pages/Dashboard';
-import { Employees }       from './pages/Employees';
-import { Attendance }      from './pages/Attendance';
-import { LeaveRequests }   from './pages/LeaveRequests';
-import { ShiftManagement } from './pages/ShiftManagement';
-import { HolidayCalendar } from './pages/HolidayCalendar';
-import { Reports }         from './pages/Reports';
-import { AuditLogs }       from './pages/AuditLogs';
-import { Settings }        from './pages/Settings';
-import { PDFExport }       from './pages/PDFExport';
+import { Layout as HRLayout }      from '@/app/components/Layout';
+import { Dashboard as HRDashboard } from '@/modules/core/Dashboard';
+import { Employees }       from '@/modules/core/Employees';
+import { Attendance }      from '@/modules/core/Attendance';
+import { LeaveRequests }   from '@/modules/core/LeaveRequests';
+import { ShiftManagement } from '@/modules/core/ShiftManagement';
+import { HolidayCalendar } from '@/modules/core/HolidayCalendar';
+import { Reports }         from '@/modules/analytics/Reports';
+import { AuditLogs }       from '@/modules/core/AuditLogs';
+import { Settings }        from '@/modules/core/Settings';
+import { PDFExport }       from '@/modules/core/PDFExport';
 
 // ─── Admin Pages ───────────────────────────────────────────────────
-import { AdminLayout }            from './components/AdminLayout';
-import { AdminDashboard }         from './pages/AdminDashboard';
-import { QRSession }              from './pages/AdminDashboard/QRSession';
+import { AdminLayout }            from '@/app/components/AdminLayout';
+import { AdminDashboard }         from '@/modules/core/AdminDashboard';
+import { QRSession }              from '@/modules/advanced/QRSession';
 
 // ─── Manager Pages ────────────────────────────────────────────────
-import { ManagerLayout }          from './components/ManagerLayout';
-import { ManagerDashboard }       from './pages/ManagerDashboard/index';
+import { ManagerLayout }          from '@/app/components/ManagerLayout';
+import { ManagerDashboard }       from '@/modules/core/ManagerDashboard/index';
 import {
   TeamOverview,
   ManagerAttendance,
-  QRAttendanceMonitor,
   ManagerReports,
-} from './pages/ManagerDashboard/SubPages';
-import { ManagerApprovals }       from './pages/ManagerDashboard/ManagerApprovals';
-import { ManagerShiftManagement } from './pages/ManagerDashboard/ManagerShiftManagement';
-import { ManagerCalendar }        from './pages/ManagerDashboard/ManagerCalendar';
+} from '@/modules/core/ManagerDashboard/SubPages';
+import { QRAttendanceMonitor }     from '@/modules/advanced/QRAttendanceMonitor';
+import { ManagerApprovals }       from '@/modules/core/ManagerDashboard/ManagerApprovals';
+import { ManagerCalendar }        from '@/modules/core/ManagerDashboard/ManagerCalendar';
 
 // ─── Employee Pages ────────────────────────────────────────────────
-import { EmployeeDashboard }      from './pages/EmployeeDashboard';
-import { EmployeeCalendar }       from './pages/EmployeeDashboard/EmployeeCalendar';
-import { EmployeeOvertime }       from './pages/EmployeeDashboard/EmployeeOvertime';
-import { EmployeeScan }           from './pages/EmployeeDashboard/EmployeeScan';
-import { EmployeeLogs }           from './pages/EmployeeDashboard/EmployeeLogs';
-import { EmployeeLeave }          from './pages/EmployeeDashboard/EmployeeLeave';
-import { EmployeeProfile }        from './pages/EmployeeDashboard/EmployeeProfile';
+import { EmployeeDashboard }      from '@/modules/core/EmployeeDashboard';
+import { EmployeeCalendar }       from '@/modules/core/EmployeeDashboard/EmployeeCalendar';
+import { EmployeeOvertime }       from '@/modules/core/EmployeeDashboard/EmployeeOvertime';
+import { EmployeeScan }           from '@/modules/core/EmployeeDashboard/EmployeeScan';
+import { EmployeeLogs }           from '@/modules/core/EmployeeDashboard/EmployeeLogs';
+import { EmployeeLeave }          from '@/modules/core/EmployeeDashboard/EmployeeLeave';
+import { EmployeeProfile }        from '@/modules/core/EmployeeDashboard/EmployeeProfile';
+
+// ─── Chat Feature ────────────────────────────────────────────────
+import { ChatLayout } from '@/modules/chat/index';
 
 // ─── Root redirect ─────────────────────────────────────────────────
 const RootRedirect = () => {
@@ -56,7 +61,7 @@ const RootRedirect = () => {
   const role = user.role?.toUpperCase();
   switch (role) {
     case 'ADMIN':   return <Navigate to="/admin/dashboard"   replace />;
-    case 'HR':      return <Navigate to="/hr/dashboard"      replace />;
+    case 'HR':      return <Navigate to="/admin/dashboard"   replace />;
     case 'MANAGER': return <Navigate to="/manager/dashboard" replace />;
     default:        return <Navigate to="/employee/dashboard" replace />;
   }
@@ -64,14 +69,15 @@ const RootRedirect = () => {
 
 // ─── Router ────────────────────────────────────────────────────────
 export const router = createBrowserRouter([
-  { path: '/login',        Component: Login },
-  { path: '/unauthorized', Component: Unauthorized },
-  { path: '/',             Component: RootRedirect },
+  { path: '/login',        Component: Login,        errorElement: <ErrorPage /> },
+  { path: '/unauthorized', Component: Unauthorized, errorElement: <ErrorPage /> },
+  { path: '/',             Component: RootRedirect, errorElement: <ErrorPage /> },
 
   // ── Employee (/employee/*) ────────────────────────────────────────
   {
     path: '/employee',
     element: <ProtectedRoute allowedRoles={['EMPLOYEE', 'USER', 'ADMIN', 'HR', 'MANAGER']} />,
+    errorElement: <ErrorPage />,
     children: [
       { path: 'dashboard', Component: EmployeeDashboard },
       { path: 'calendar',  Component: EmployeeCalendar },
@@ -88,6 +94,7 @@ export const router = createBrowserRouter([
   {
     path: '/manager',
     element: <ProtectedRoute allowedRoles={['MANAGER', 'ADMIN', 'HR']} />,
+    errorElement: <ErrorPage />,
     children: [
       {
         path: '',
@@ -95,13 +102,20 @@ export const router = createBrowserRouter([
         children: [
           { index: true,         element: <Navigate to="dashboard" replace /> },
           { path: 'dashboard',   Component: ManagerDashboard },
-          { path: 'team',        Component: TeamOverview },
+          { path: 'employees',   Component: Employees },
           { path: 'attendance',  Component: ManagerAttendance },
-          { path: 'qr-monitor',  Component: QRAttendanceMonitor },
-          { path: 'shifts',      Component: ManagerShiftManagement },
+          {
+            element: <FeatureGatedRoute feature="enable_advanced_rules" />,
+            children: [{ path: 'qr-monitor',  Component: QRAttendanceMonitor }],
+          },
           { path: 'calendar',    Component: ManagerCalendar },
           { path: 'approvals',   Component: ManagerApprovals },
-          { path: 'reports',     Component: ManagerReports },
+          {
+            element: <FeatureGatedRoute feature="enable_analytics" />,
+            children: [{ path: 'reports',     Component: Reports }],
+          },
+          { path: 'audit-logs',  Component: AuditLogs },
+          { path: 'settings',    Component: Settings },
         ],
       },
     ],
@@ -111,6 +125,7 @@ export const router = createBrowserRouter([
   {
     path: '/hr',
     element: <ProtectedRoute allowedRoles={['HR', 'ADMIN']} />,
+    errorElement: <ErrorPage />,
     children: [
       {
         path: '',
@@ -122,7 +137,10 @@ export const router = createBrowserRouter([
           { path: 'attendance',      Component: Attendance },
           { path: 'leave-requests',  Component: LeaveRequests },
           { path: 'holidays',        Component: HolidayCalendar },
-          { path: 'reports',         Component: Reports },
+          {
+            element: <FeatureGatedRoute feature="enable_analytics" />,
+            children: [{ path: 'reports',         Component: Reports }],
+          },
           { path: 'audit-logs',      Component: AuditLogs },
           { path: 'settings',        Component: Settings },
         ],
@@ -130,10 +148,12 @@ export const router = createBrowserRouter([
     ],
   },
 
+
   // ── Admin (/admin/*) ──────────────────────────────────────────────
   {
     path: '/admin',
-    element: <ProtectedRoute allowedRoles={['ADMIN']} />,
+    element: <ProtectedRoute allowedRoles={['ADMIN', 'HR']} />,
+    errorElement: <ErrorPage />,
     children: [
       {
         path: '',
@@ -141,14 +161,32 @@ export const router = createBrowserRouter([
         children: [
           { index: true,            element: <Navigate to="dashboard" replace /> },
           { path: 'dashboard',      Component: AdminDashboard },
-          { path: 'qr-session',     Component: QRSession },
+          
+          // Gated Advanced Features
+          {
+            element: <FeatureGatedRoute feature="enable_advanced_rules" />,
+            children: [{ path: 'qr-session', Component: QRSession }],
+          },
+          
           { path: 'employees',      Component: Employees },
           { path: 'attendance',     Component: Attendance },
           { path: 'leave-requests', Component: LeaveRequests },
           { path: 'holidays',       Component: HolidayCalendar },
-          { path: 'reports',        Component: Reports },
+          
+          // Gated Analytics
+          {
+            element: <FeatureGatedRoute feature="enable_analytics" />,
+            children: [{ path: 'reports', Component: Reports }],
+          },
+          
           { path: 'audit-logs',     Component: AuditLogs },
           { path: 'settings',       Component: Settings },
+          
+          // Gated Chat
+          {
+            element: <FeatureGatedRoute feature="enable_chat" />,
+            children: [{ path: 'chat', Component: ChatLayout }],
+          },
         ],
       },
     ],
@@ -156,6 +194,15 @@ export const router = createBrowserRouter([
 
   // ── PDF Export ───────────────────────────────────────────────────
   { path: '/pdf-export', Component: PDFExport },
+
+  // ── Chat (Universal) ──────────────────────────────────────────────
+  {
+    path: '/chat',
+    element: <ProtectedRoute allowedRoles={['EMPLOYEE', 'USER', 'MANAGER', 'HR', 'ADMIN']} />,
+    children: [
+      { path: '', Component: ChatLayout },
+    ]
+  },
 
   // ── Catchall ─────────────────────────────────────────────────────
   { path: '*', element: <Navigate to="/" replace /> },

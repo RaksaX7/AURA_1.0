@@ -12,8 +12,8 @@ interface StatCardProps {
 }
 
 const accentMap: Record<string, { color: string; border: string }> = {
-  cyan:    { color: '#2dd4bf', border: 'rgba(45,212,191,0.2)'   },
-  emerald: { color: '#4ade80', border: 'rgba(74,222,128,0.2)'   },
+  cyan:    { color: '#0dc4e0', border: 'rgba(13,196,224,0.2)'   },
+  emerald: { color: '#22d3ee', border: 'rgba(34,211,238,0.2)'   },
   purple:  { color: '#c084fc', border: 'rgba(192,132,252,0.2)' },
   amber:   { color: '#fbbf24', border: 'rgba(251,191,36,0.2)'  },
   red:     { color: '#f87171', border: 'rgba(248,113,113,0.2)' },

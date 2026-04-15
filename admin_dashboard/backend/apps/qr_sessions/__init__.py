@@ -1,3 +1,0 @@
-"""
-QR Sessions app configuration.
-"""

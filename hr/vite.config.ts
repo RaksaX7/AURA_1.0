@@ -1,8 +1,11 @@
 import { defineConfig } from 'vite'
 import path from 'path'
+import { fileURLToPath } from 'url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import basicSsl from '@vitejs/plugin-basic-ssl'
+import mkcert from 'vite-plugin-mkcert'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
   plugins: [
@@ -10,7 +13,7 @@ export default defineConfig({
     // Tailwind is not being actively used – do not remove them
     react(),
     tailwindcss(),
-    basicSsl(),
+    mkcert(),
   ],
   resolve: {
     alias: {
@@ -19,6 +22,13 @@ export default defineConfig({
     },
   },
   server: {
+    port: 5327,
+    strictPort: true,
+    host: true,
+    hmr: {
+      protocol: 'wss',
+      host: 'localhost',
+    },
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8000',

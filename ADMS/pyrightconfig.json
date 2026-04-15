@@ -1,0 +1,8 @@
+{
+    "extraPaths": [
+        "apps",
+        "core",
+        "."
+    ],
+    "diagnosticMode": "workspace"
+}
